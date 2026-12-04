@@ -17,10 +17,10 @@ def parse(html, today=None):
 def week_dates(html, today=None):
     """Heading "Týdenní menu 16. – 22. listopadu" → the open days (closed on Mondays)."""
     today = today or date.today()
-    m = re.search(r'id="weeklyMenuHeading">Týdenní menu (\d{1,2})\. – (\d{1,2})\. (\w+)', html)
+    m = re.search(r'id="weeklyMenuHeading">Týdenní menu (\d{1,2})\.(?: \w+)? – (\d{1,2})\. (\w+)', html)
     first, last = int(m[1]), int(m[2])
     end = nearest_date(last, MONTHS.index(m[3]) + 1, today)
-    # "30. – 6. prosince": the first day is in the previous month
+    # "30. listopadu – 6. prosince": the first day is in the previous month
     start = end - timedelta(last - first) if first <= last else (end.replace(day=1) - timedelta(1)).replace(day=first)
     days = (start + timedelta(n) for n in range((end - start).days + 1))
     return [d.isoformat() for d in days if d.weekday() != 0]

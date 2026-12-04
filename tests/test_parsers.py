@@ -201,6 +201,12 @@ def test_plums_week_dates_skip_closed_monday():
         "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22"]
 
 
+def test_plums_week_dates_across_months():
+    html = '<h2 class="center fade-up" id="weeklyMenuHeading">Týdenní menu 30. listopadu – 6. prosince</h2>'
+    assert plums.week_dates(html, today=date(2026, 12, 4)) == [
+        "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"]
+
+
 def test_plums_ocr_items():
     items = plums.parse_items(load("plums-ocr.txt"))
     assert [i["type"] for i in items] == ["soup"] * 2 + ["main"] * 5 + ["dessert"]
