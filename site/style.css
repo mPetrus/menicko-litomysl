@@ -53,6 +53,8 @@
 }
 
 * { box-sizing: border-box; }
+/* room for a classic scrollbar from the start: it appearing with the menus would shift the whole page (CLS) */
+html { overflow-y: scroll; }
 body {
   margin: 0 auto;
   max-width: 1280px;
