@@ -133,9 +133,12 @@ function renderCard(r, query) {
 const rank = (card) => 2 * !!card.querySelector("ul") + ("fav" in card.dataset);
 
 function render() {
-  const today = iso(new Date());
+  const now = new Date();
+  const today = iso(now);
+  // this week only: some restaurants publish next week's menu before this week is over
+  const sunday = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + (7 - now.getDay()) % 7));
   const dates = [...new Set(data.restaurants.flatMap((r) => r.days.map((d) => d.date)))]
-    .filter((d) => d >= today) // never offer an old menu as current
+    .filter((d) => d >= today && d <= sunday) // never offer an old menu as current
     .sort();
   if (!dates.includes(selectedDate)) selectedDate = dates[0];
   const query = norm(document.getElementById("search").value.trim());
