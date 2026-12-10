@@ -15,4 +15,22 @@ export default {
       },
     });
   },
+
+  // Cron triggers in wrangler.toml: starts the GitHub workflow on time, because GitHub's own
+  // schedule runs hours late or not at all. GITHUB_TOKEN is a Worker secret (Actions: write).
+  async scheduled(event, env) {
+    const res = await fetch(
+      "https://api.github.com/repos/mPetrus/menicko-litomysl/actions/workflows/update.yml/dispatches",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+          Accept: "application/vnd.github+json",
+          "User-Agent": "menicko-proxy",
+        },
+        body: JSON.stringify({ ref: "main" }),
+      },
+    );
+    if (!res.ok) throw new Error(`workflow dispatch failed: ${res.status} ${await res.text()}`);
+  },
 };

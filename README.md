@@ -12,6 +12,8 @@ Not included: Veselka (only a menicka.cz widget), Zlatá Hvězda (shows a CAPTCH
 
 ## Proxy for blocked sites
 Underground and Da Nicola drop connections from GitHub's servers, so they are fetched through a Cloudflare Worker (`proxy/worker.js`, deployed at `menicko-proxy.martin-norty.workers.dev`). It only forwards the hosts listed in `ALLOWED`. To redeploy after a change: `cd proxy && npx wrangler deploy`.
+
+The same Worker also starts the menu update on weekday mornings (cron triggers in `proxy/wrangler.toml`), because GitHub runs its own schedule hours late or skips it. It needs a fine-grained GitHub token for this repository with Actions: read and write, stored once with `cd proxy && npx wrangler secret put GITHUB_TOKEN`.
 ## Run locally
 ```bash
 python3 -m venv .venv
