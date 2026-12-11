@@ -19,6 +19,9 @@ export default {
   // Cron triggers in wrangler.toml: starts the GitHub workflow on time, because GitHub's own
   // schedule runs hours late or not at all. GITHUB_TOKEN is a Worker secret (Actions: write).
   async scheduled(event, env) {
+    const hour = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Prague", hour: "numeric", hourCycle: "h23" })
+      .format(event.scheduledTime));
+    if (hour !== 7 && hour !== 11) return;
     const res = await fetch(
       "https://api.github.com/repos/mPetrus/menicko-litomysl/actions/workflows/update.yml/dispatches",
       {

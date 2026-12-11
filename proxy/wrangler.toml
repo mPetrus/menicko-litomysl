@@ -2,6 +2,6 @@ name = "menicko-proxy"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
-# UTC, same times as .github/workflows/update.yml: 6:23, 7:53 and 9:23 Prague time in winter
+# UTC; worker.js keeps only the runs that fall on 7:00 and 11:00 Prague time (winter and summer)
 [triggers]
-crons = ["23 5,8 * * MON-FRI", "53 6 * * MON-FRI"]
+crons = ["0 5,6,9,10 * * MON-FRI"]

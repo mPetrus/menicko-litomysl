@@ -8,12 +8,12 @@ Not included: Veselka (only a menicka.cz widget), Zlatá Hvězda (shows a CAPTCH
 ## How it works
 - `scraper/` downloads each restaurant's menu page and parses it into `site/menus.json`.
 - `site/` is a static page (`index.html`, `app.js`, `style.css`) that renders that JSON.
-- `.github/workflows/update.yml` runs the scraper every weekday at 6:23, 7:53 and 9:23 (Prague, winter time; GitHub sometimes delays or skips a scheduled run, hence three) and publishes `site/` to Cloudflare Pages.
+- `.github/workflows/update.yml` runs the scraper every weekday at 7:00 and 11:00 Prague time (started by the Worker below) and publishes `site/` to Cloudflare Pages.
 
 ## Proxy for blocked sites
 Underground and Da Nicola drop connections from GitHub's servers, so they are fetched through a Cloudflare Worker (`proxy/worker.js`, deployed at `menicko-proxy.martin-norty.workers.dev`). It only forwards the hosts listed in `ALLOWED`. To redeploy after a change: `cd proxy && npx wrangler deploy`.
 
-The same Worker also starts the menu update on weekday mornings (cron triggers in `proxy/wrangler.toml`), because GitHub runs its own schedule hours late or skips it. It needs a fine-grained GitHub token for this repository with Actions: read and write, stored once with `cd proxy && npx wrangler secret put GITHUB_TOKEN`.
+The same Worker also starts the menu update at 7:00 and 11:00 on weekdays (cron triggers in `proxy/wrangler.toml`); GitHub's own schedule is not used, because it runs hours late or skips runs. It needs a fine-grained GitHub token for this repository with Actions: read and write, stored once with `cd proxy && npx wrangler secret put GITHUB_TOKEN`.
 ## Run locally
 ```bash
 python3 -m venv .venv
@@ -24,7 +24,7 @@ python3 -m http.server 8765 --directory site   # open http://localhost:8765
 ```
 
 ## Publish
-The site is at **https://menicko-litomysl.pages.dev** (Cloudflare Pages, free). The GitHub Actions workflow scrapes, tests and deploys it on schedule and on every push to `main`.
+The site is at **https://menicko-litomysl.pages.dev** (Cloudflare Pages, free). The GitHub Actions workflow scrapes, tests and deploys it when the Worker starts it and on every push to `main`.
 1. Cloudflare Pages project `menicko-litomysl` (created once: `npx wrangler pages project create menicko-litomysl --production-branch main`).
 2. Repository secrets (**Settings → Secrets and variables → Actions**): `CLOUDFLARE_API_TOKEN` (a token with *Account → Cloudflare Pages → Edit*) and `CLOUDFLARE_ACCOUNT_ID`.
 3. Under **Actions → Update menus**, click **Run workflow**.
